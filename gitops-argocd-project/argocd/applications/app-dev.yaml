@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-demo-dev
+  namespace: argocd
+  labels:
+    environment: dev
+    app: gitops-demo
+  # This annotation enables auto-sync on every Git push via webhook
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-demo
+
+  source:
+    repoURL: https://github.com/Shubhashree-Badiger/gitops-argocd-project
+    targetRevision: develop           # Track the develop branch
+    path: k8s-manifests/overlays/dev
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-dev
+
+  syncPolicy:
+    automated:
+      prune: true          # Remove resources deleted from Git
+      selfHeal: true       # Re-sync if someone manually changes the cluster (drift detection)
+      allowEmpty: false    # Never allow syncing an empty state
+    syncOptions:
+      - CreateNamespace=true      # Auto-create namespace if missing
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+  # Health check thresholds
+  revisionHistoryLimit: 5

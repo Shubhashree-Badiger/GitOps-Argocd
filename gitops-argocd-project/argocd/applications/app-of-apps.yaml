@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-demo-app-of-apps
+  namespace: argocd
+  labels:
+    app: gitops-demo
+    pattern: app-of-apps
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  # This application points to the directory containing
+  # all other ArgoCD Application manifests
+  source:
+    repoURL: https://github.com/Shubhashree-Badiger/gitops-argocd-project
+    targetRevision: main
+    path: argocd/applications
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

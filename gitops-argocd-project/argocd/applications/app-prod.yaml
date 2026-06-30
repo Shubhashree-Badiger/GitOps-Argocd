@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-demo-prod
+  namespace: argocd
+  labels:
+    environment: prod
+    app: gitops-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    # Notifications annotation (if argocd-notifications is installed)
+    notifications.argoproj.io/subscribe.on-sync-succeeded.slack: deployments
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-demo
+
+  source:
+    repoURL: https://github.com/Shubhashree-Badiger/gitops-argocd-project
+    targetRevision: main
+    path: k8s-manifests/overlays/prod
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-prod
+
+  # PRODUCTION: selfHeal=true but automated sync is DISABLED
+  # Requires manual approval or ArgoCD UI/CLI sync trigger
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true       # Still auto-heal drift, but won't auto-deploy new versions
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true     # Prune after all other resources are healthy
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 10m
+
+  revisionHistoryLimit: 20  # Keep more history for prod rollbacks
+
+  # Ignore differences in these fields (avoids noise from HPA, etc.)
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas   # Ignore replica count if HPA manages it

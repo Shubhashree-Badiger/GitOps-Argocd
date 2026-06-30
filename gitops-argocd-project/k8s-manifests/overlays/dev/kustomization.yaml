@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: gitops-dev
+
+resources:
+  - ../../base
+
+namePrefix: dev-
+
+replicas:
+  - name: gitops-demo-app
+    count: 1
+
+images:
+  - name: gitops-demo-app
+    newName: ghcr.io/shubhashree-badiger/gitops-demo-app
+    newTag: latest   # GitHub Actions updates this automatically
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /data/ENVIRONMENT
+        value: development
+      - op: replace
+        path: /data/APP_COLOR
+        value: green
+    target:
+      kind: ConfigMap
+      name: app-config

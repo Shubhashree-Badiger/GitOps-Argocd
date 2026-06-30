@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_VERSION: "1.0.0"
+  ENVIRONMENT: "base"
+  APP_COLOR: "blue"

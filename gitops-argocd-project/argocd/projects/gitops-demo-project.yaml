@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: gitops-demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: "GitOps Demo Project - Multi-environment deployment pipeline"
+
+  # Allow deployments to these namespaces
+  destinations:
+    - namespace: gitops-dev
+      server: https://kubernetes.default.svc
+    - namespace: gitops-staging
+      server: https://kubernetes.default.svc
+    - namespace: gitops-prod
+      server: https://kubernetes.default.svc
+
+  # Allow syncing from your Git repo
+  sourceRepos:
+    - '*'   # Replace with your actual repo URL for production
+
+  # What Kubernetes resources this project can manage
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: 'apps'
+      kind: Deployment
+    - group: ''
+      kind: Service
+    - group: ''
+      kind: ConfigMap
+    - group: 'networking.k8s.io'
+      kind: Ingress
+
+  # Roles for fine-grained access
+  roles:
+    - name: developer
+      description: "Developers can sync dev environment only"
+      policies:
+        - p, proj:gitops-demo:developer, applications, sync, gitops-demo/dev-*, allow
+        - p, proj:gitops-demo:developer, applications, get, gitops-demo/*, allow
+      groups:
+        - developers
+    - name: admin
+      description: "Admins can manage all environments"
+      policies:
+        - p, proj:gitops-demo:admin, applications, *, gitops-demo/*, allow
+      groups:
+        - admins
