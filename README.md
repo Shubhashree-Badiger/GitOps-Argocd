@@ -10,7 +10,7 @@
 chmod +x setup.sh && ./setup.sh
 ```
 
-That's it. The script handles everything below automatically.
+The script handles everything below automatically.
 
 ---
 
@@ -138,52 +138,7 @@ ArgoCD credentials: `admin` / (printed at end of setup.sh, also in `.argocd-pass
 
 ---
 
-## Running the Demo
-
-```bash
-# After setup.sh completes:
-chmod +x scripts/demo.sh && ./scripts/demo.sh
-```
-
-The demo shows:
-1. Current app status in ArgoCD
-2. Simulated deployment (new image tag)
-3. Manual sync trigger
-4. **Drift detection** — manually scales pods, ArgoCD reverts it
-5. Rollback to previous version
-
----
-
-## Manual GitOps Workflow (after pushing to GitHub)
-
-```bash
-# 1. Make a code change
-vim app-repo/src/app.py
-
-# 2. Push to GitHub → Actions runs automatically
-git add . && git commit -m "feat: update app" && git push
-
-# 3. Watch ArgoCD pick it up (or force sync)
-argocd app sync gitops-demo-dev
-
-# 4. Watch the rollout
-kubectl rollout status deploy/gitops-demo-app -n gitops-dev
-
-# 5. Check app
-curl http://localhost:5000/info
-```
-
----
-
-## Cleanup
-
-```bash
-chmod +x scripts/cleanup.sh && ./scripts/cleanup.sh
-```
-
----
-
-## Resume Bullet Points
+## Points
 
 - *Architected a declarative GitOps CD pipeline using ArgoCD on K3s, enabling automated app lifecycle management across dev/staging/prod environments*
 - *Implemented multi-repo GitOps pattern separating app code from config, using GitHub Actions to build Docker images and dynamically update Kubernetes manifests via Git commits*
