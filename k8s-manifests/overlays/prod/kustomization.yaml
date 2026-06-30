@@ -4,38 +4,38 @@ kind: Kustomization
 namespace: gitops-prod
 
 resources:
-  - ../../base
+- ../../base
 
 namePrefix: prod-
 
 replicas:
-  - name: gitops-demo-app
-    count: 3
+- count: 3
+  name: gitops-demo-app
 
 images:
-  - name: gitops-demo-app
-    newName: ghcr.io/shubhashree-badiger/gitops-demo-app
-    newTag: latest   # GitHub Actions updates this on every main push
+- name: gitops-demo-app
+  newName: ghcr.io/shubhashree-badiger/gitops-demo-app
+  newTag: cf77e9a
 
-patches:
-  - patch: |-
-      - op: replace
-        path: /data/ENVIRONMENT
-        value: production
-      - op: replace
-        path: /data/APP_COLOR
-        value: blue
-    target:
-      kind: ConfigMap
-      name: app-config
   # Production gets more resources
-  - patch: |-
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/requests/memory
-        value: "128Mi"
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/memory
-        value: "256Mi"
-    target:
-      kind: Deployment
-      name: gitops-demo-app
+patches:
+- patch: |-
+    - op: replace
+      path: /data/ENVIRONMENT
+      value: production
+    - op: replace
+      path: /data/APP_COLOR
+      value: blue
+  target:
+    kind: ConfigMap
+    name: app-config
+- patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: "128Mi"
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/limits/memory
+      value: "256Mi"
+  target:
+    kind: Deployment
+    name: gitops-demo-app
